@@ -57,8 +57,6 @@ services:
     container_name: zookeeper
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
-    ports:
-      - "2181:2181"
 
   kafka:
     image: confluentinc/cp-kafka:7.5.3
@@ -70,20 +68,44 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      # Dual Listeners Explained:
+      # 1. localhost:9092 -> Used by Producer script running in the terminal.
+      # 2. kafka:29092    -> Used by the Flink container to find Kafka internally.
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
 
   # =========================
-  # FLINK
+  # FLINK (PYFLINK READY)
   # =========================
-  flink:
+  jobmanager:
     image: flink:latest
-    container_name: flink
+    container_name: jobmanager
+    # platform: linux/amd64 is CRITICAL for Mac M4 to run x86 images
+    platform: linux/amd64  
     ports:
       - "8081:8081"
+    command: jobmanager
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+
+  taskmanager:
+    image: flink:latest
+    container_name: taskmanager
+    platform: linux/amd64
+    depends_on:
+      - jobmanager
+    command: taskmanager
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+
 
 volumes:
   hadoop_namenode:
   hadoop_datanode:
-

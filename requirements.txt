@@ -3,4 +3,4 @@ pandas
 scikit-learn
 kafka-python
 joblib
-pyflink
+apache-flink
