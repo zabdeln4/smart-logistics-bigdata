@@ -105,4 +105,4 @@ python kafka_producer.py
 ## Project Repository
 
 All source code, including Spark batch jobs and Flink streaming logic, is hosted at:
-**GitHub Link:** [https://github.com/AhmedHosary/smart-logistics-bigdata](https://github.com/AhmedHosary/smart-logistics-bigdata)
+**GitHub Link:** [https://github.com/zabdeln4/smart-logistics-bigdata](https://github.com/zabdeln4/smart-logistics-bigdata)
